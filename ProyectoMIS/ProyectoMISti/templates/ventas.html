@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ventas - Miscelánea "Dios es Amor"</title>
+    <style>
+        /* CSS Original (no modificado) */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            background: url("{{ url_for('static', filename='img/logo1.png') }}") no-repeat center center;
+            background-size: 300px 300px;
+            opacity: 0.2;
+            filter: blur(4px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        .navbar {
+            background: rgba(10,10,10,0.98);
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.13);
+        }
+        .navbar .title {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .navbar .logo {
+            width: 38px;
+            height: 38px;
+            margin-right: 10px;
+            border-radius: 50%;
+            background: #fff;
+            object-fit: contain;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .logout-btn {
+            background: linear-gradient(90deg, #e74c3c 60%, #c0392b 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 28px;
+            font-size: 1.08rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.18s, box-shadow 0.18s;
+            margin-left: 18px;
+            box-shadow: 0 2px 12px rgba(231,76,60,0.10);
+        }
+        .logout-btn:hover {
+            background: linear-gradient(90deg, #c0392b 60%, #e74c3c 100%);
+            box-shadow: 0 4px 18px rgba(231,76,60,0.18);
+        }
+        table {
+            width: 95%;
+            border-collapse: collapse;
+            margin: 28px auto;
+            background: #fff;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.13);
+            position: relative;
+            z-index: 1;
+        }
+        th, td {
+            padding: 18px;
+            border-bottom: 1px solid #e6eaf1;
+            text-align: center;
+            font-size: 1.08rem;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #dbe6f6;
+            border-radius: 10px;
+            font-size: 1.08rem;
+            background: #f7fafd;
+            transition: border 0.18s, box-shadow 0.18s;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .form-control:focus {
+            border: 1.5px solid #4a90e2;
+            box-shadow: 0 0 0 2px #b3d4fc;
+            background: #fff;
+        }
+        select.form-control {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background: #f7fafd url('data:image/svg+xml;utf8,<svg fill="%234a90e2" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 12px center/18px 18px;
+            padding-right: 36px;
+        }
+        input[type="number"].form-control::-webkit-inner-spin-button,
+        input[type="number"].form-control::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"].form-control {
+            appearance: textfield;
+        }
+        .form-control[readonly] {
+            background: #e9ecef;
+            color: #888;
+            border-style: dashed;
+        }
+        th {
+            background: #0a0a0a;
+            color: white;
+            font-size: 1.12rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        tr:hover {
+            background: #f7fafd;
+        }
+        .btn {
+            padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer;
+            color: white; text-decoration: none;
+        }
+        .btn-success { background: #28a745; }
+        .btn-success:hover { background: #218838; }
+        .btn-secondary { background: #6c757d; }
+        .btn-secondary:hover { background: #5a6268; }
+        .btn-danger { background: #dc3545; }
+        .btn-danger:hover { background: #c82333; }
+        .mb-3 { margin-bottom: 15px; }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+
+<div class="navbar">
+    <a href="{{ url_for('index') }}" class="title" style="color:white; text-decoration:none; display:flex; align-items:center; gap:12px;">
+        <img src="/static/img/logo1.png" class="logo" alt="Logo">Miscelánea "Dios es Amor"
+    </a>
+    <a href="{{ url_for('logout') }}"><button class="logout-btn">Cerrar sesión</button></a>
+</div>
+
+
+
+
+<div class="container" style="max-width: 1100px; margin: 40px auto 0 auto; background: rgba(255,255,255,0.97); border-radius: 22px; box-shadow: 0 8px 32px rgba(0,0,0,0.13); padding: 32px 32px 24px 32px;">
+    <h2 style="text-align:center; font-weight:800; color:#1a2330; margin-bottom:32px; letter-spacing:1px;">Generar Factura</h2>
+
+
+        <form method="POST" action="{{ url_for('generar_factura') }}">
+            <div class="mb-3" style="display:flex; gap:32px; align-items:center;">
+                <div style="flex:1;">
+                    <label style="font-weight:600;">Cliente:</label>
+                    <input type="text" name="cliente" class="form-control" required>
+                </div>
+                <div style="flex:1;">
+                    <label style="font-weight:600;">Método de pago:</label>
+                    <select name="metodo_pago" class="form-control" required>
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Tarjeta">Tarjeta</option>
+                        <option value="Transferencia">Transferencia</option>
+                    </select>
+                </div>
+            </div>
+
+
+            <h4 style="font-weight:700; color:#1a2330; margin-top:32px;">Productos</h4>
+            <table id="tabla-productos">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Precio Unitario</th>
+                        <th>Cantidad</th>
+                        <th>Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <select name="producto_id[]" class="form-control producto" required>
+                                <option value="">-- Seleccionar --</option>
+                                {% for p in productos %}
+                                    <option value="{{ p.id }}" data-precio="{{ p.precio }}">{{ p.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td><input type="text" class="form-control precio" readonly></td>
+                        <td><input type="number" name="cantidad[]" class="form-control cantidad" min="1" value="1" required></td>
+                        <td><input type="text" class="form-control subtotal" readonly></td>
+                        <td><button type="button" class="btn btn-danger eliminar">X</button></td>
+                    </tr>
+                </tbody>
+            </table>
+            <button type="button" class="btn btn-secondary mb-3" id="agregar">+ Agregar producto</button>
+
+            <div class="mb-3" style="display:flex; gap:32px; align-items:center;">
+                <div style="flex:1;">
+                    <label style="font-weight:600;">Descuento (%):</label>
+                    <input type="number" name="descuento" id="descuento" class="form-control" value="0" min="0" max="100">
+                </div>
+                <div style="flex:1;">
+                    <label style="font-weight:600;">Total:</label>
+                    <input type="text" id="total" class="form-control" readonly>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:18px; justify-content:flex-end; margin-top:18px;">
+                <button type="submit" class="btn btn-success">Generar Factura</button>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+</div>
+
+<script>
+function actualizarTotales() {
+    let total = 0;
+    $("#tabla-productos tbody tr").each(function() {
+        let precio = parseFloat($(this).find(".precio").val()) || 0;
+        let cantidad = parseInt($(this).find(".cantidad").val()) || 0;
+        let subtotal = precio * cantidad;
+        $(this).find(".subtotal").val(subtotal.toFixed(2));
+        total += subtotal;
+    });
+
+    let descuento = parseFloat($("#descuento").val()) || 0;
+    let totalConDescuento = total - (total * descuento / 100);
+    $("#total").val(totalConDescuento.toFixed(2));
+}
+
+// Obtener precio automáticamente al seleccionar producto
+$(document).on("change", ".producto", function() {
+    let fila = $(this).closest("tr");
+    let precio = $(this).find(':selected').data("precio") || 0;
+    fila.find(".precio").val(precio);
+    actualizarTotales();
+});
+
+// Recalcular totales al cambiar cantidad o descuento
+$(document).on("input", ".cantidad, #descuento", function() {
+    actualizarTotales();
+});
+
+// Agregar nueva fila
+$("#agregar").click(function() {
+    let nuevaFila = `<tr>
+        <td>
+            <select name="producto_id[]" class="form-control producto" required>
+                <option value="">-- Seleccionar --</option>
+                {% for p in productos %}
+                    <option value="{{ p.id }}" data-precio="{{ p.precio }}">{{ p.nombre }}</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td><input type="text" class="form-control precio" readonly></td>
+        <td><input type="number" name="cantidad[]" class="form-control cantidad" min="1" value="1" required></td>
+        <td><input type="text" class="form-control subtotal" readonly></td>
+        <td><button type="button" class="btn btn-danger eliminar">X</button></td>
+    </tr>`;
+    $("#tabla-productos tbody").append(nuevaFila);
+});
+
+// Eliminar fila
+$(document).on("click", ".eliminar", function() {
+    $(this).closest("tr").remove();
+    actualizarTotales();
+});
+function toggleMenu() {
+    const menu = document.getElementById('dropdown');
+    menu.classList.toggle('open');
+}
+</script>
+
+</body>
+</html>

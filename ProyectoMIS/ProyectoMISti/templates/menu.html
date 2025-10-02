@@ -1,0 +1,35 @@
+
+<div class="navbar">
+  <div class="title">Miscelánea Dios es Amor</div>
+  <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+</div>
+
+<div id="dropdown" class="dropdown-menu">
+  <a href="{{ url_for('index') }}">Inicio</a>
+
+  {% if rol in ['empleado', 'admin'] %}
+    <a href="{{ url_for('ventas') }}">Ventas</a>
+    <a href="{{ url_for('gastos') }}">Gastos</a>
+    <a href="{{ url_for('inventario') }}">Inventario</a>
+  {% endif %}
+
+  <a href="{{ url_for('historial') }}">Historial</a>
+
+  {% if rol == 'admin' %}
+    <a href="{{ url_for('usuarios') }}">Usuarios</a>
+    <a href="{{ url_for('reportes') }}">Reportes</a>
+  {% endif %}
+
+  {% if rol == 'cliente' %}
+    <a href="{{ url_for('index') }}">Catálogo</a>
+  {% endif %}
+
+  <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+</div>
+
+<script>
+  function toggleMenu() {
+    const menu = document.getElementById('dropdown');
+    menu.classList.toggle('open');
+  }
+</script>

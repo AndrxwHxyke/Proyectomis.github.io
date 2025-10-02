@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Historial de Transacciones</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+/* NAVBAR */
+.navbar {
+  background: rgba(10,10,10,0.98);
+  color: white;
+  padding: 18px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.13);
+}
+.navbar .title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.navbar .logo {
+  width: 38px;
+  height: 38px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.logout-btn {
+  background: linear-gradient(90deg, #e74c3c 60%, #c0392b 100%);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 28px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s, box-shadow 0.18s;
+  margin-left: 18px;
+  box-shadow: 0 2px 12px rgba(231,76,60,0.10);
+}
+.logout-btn:hover {
+  background: linear-gradient(90deg, #c0392b 60%, #e74c3c 100%);
+  box-shadow: 0 4px 18px rgba(231,76,60,0.18);
+}
+
+/* MENÚ DESPLEGABLE */
+.dropdown-menu {
+  width: 100%;
+  max-height: 0;
+  overflow: hidden;
+  background-color: #ffffff;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+  transition: max-height 0.4s ease-in-out;
+  position: relative;
+  z-index: 999;
+  margin-bottom: 10px;
+}
+.dropdown-menu.open {
+  max-height: 300px;
+}
+.dropdown-menu a {
+  display: block;
+  padding: 12px 20px;
+  color: #333;
+  text-decoration: none;
+  border-bottom: 1px solid #eee;
+  transition: background-color 0.3s;
+}
+.dropdown-menu a:hover {
+  background-color: #f1f1f1;
+}
+
+/* TABLA Y CONTENIDO */
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  position: relative;
+}
+h2.header-title {
+  margin-top: 20px;
+}
+table {
+  width: 95%;
+  border-collapse: collapse;
+  margin: 28px auto;
+  background: #fff;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.13);
+  position: relative;
+  z-index: 1;
+}
+th, td {
+  padding: 18px;
+  border-bottom: 1px solid #e6eaf1;
+  text-align: center;
+  font-size: 1.08rem;
+}
+th {
+  background: #0a0a0a;
+  color: white;
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+tr:hover {
+  background: #f7fafd;
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR común: logo a la izquierda, título que enlaza al index, badge y botón Cerrar sesión -->
+<div class="navbar" style="background:#111; color:white; padding:18px 32px; display:flex; align-items:center; justify-content:space-between;">
+  <div style="display:flex; align-items:center; gap:16px;">
+    <img src="/static/img/logo1.png" alt="Logo" style="width:38px; height:38px; border-radius:50%; background:#fff; object-fit:contain; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+    <a href="{{ url_for('index') }}" style="color:white; text-decoration:none; font-size:1.6rem; font-weight:800; letter-spacing:1px; font-family:inherit;">Miscelánea "Dios es Amor"</a>
+  </div>
+  <div style="display:flex; align-items:center; gap:12px;">
+    {% if rol == 'cliente' %}
+      <a href="{{ url_for('reservas') }}" style="text-decoration:none;">
+        <button style="background:#0d6efd; color:#fff; border:none; border-radius:12px; padding:8px 14px; font-size:1rem; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px;">
+          Mi carrito
+          <span style="background:#ffc107; color:#000; border-radius:999px; padding:4px 8px; font-weight:800; font-size:0.95rem;">{{ reservas_count or 0 }}</span>
+        </button>
+      </a>
+    {% endif %}
+    <a href="{{ url_for('logout') }}"><button class="logout-btn">Cerrar sesión</button></a>
+  </div>
+</div>
+
+<!-- CONTENIDO -->
+<div class="container">
+  <center>
+    <br>
+    <h2 class="header-title">📜 Historial de Transacciones</h2>
+    <form method="GET" action="{{ url_for('historial') }}" style="margin-top:12px; display:flex; gap:10px; justify-content:center; align-items:center;">
+      <div>
+        <label for="date" style="font-weight:700; display:block;">Fecha</label>
+        <input type="date" id="date" name="date" value="{{ filtro_fecha }}" style="padding:8px; border-radius:8px; border:1px solid #dbe6f6;">
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="submit" class="btn btn-primary" style="margin-top:18px;">Filtrar</button>
+        <a href="{{ url_for('historial') }}" class="btn btn-secondary" style="margin-top:18px;">Limpiar</a>
+      </div>
+    </form>
+  </center>
+
+  <table class="table table-hover table-bordered align-middle">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Fecha</th>
+        <th>Tipo</th>
+        <th>Descripción</th>
+        <th>Monto</th>
+        <th>Factura PDF</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for h in ventas %}
+      <tr>
+        <td>{{ h.id }}</td>
+        <td>
+          {% if h.fecha %}
+            {{ h.fecha.strftime("%d/%m/%Y %H:%M") }}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+        <td>{{ h.tipo }}</td>
+        <td style="text-align: left;">{{ h.descripcion }}</td>
+        <td>${{ "%.2f"|format(h.monto) }}</td>
+        <td>
+          {% if h.archivo %}
+            <a href="{{ url_for('descargar_factura', filename=h.archivo) }}" target="_blank" class="btn btn-pdf">
+              📄 Ver Factura
+            </a>
+          {% else %}
+            <span class="text-muted">Sin PDF</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="6" class="text-center text-muted">No hay registros en el historial.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="text-center mt-3">
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">⬅ Volver al Inicio</a>
+  </div>
+</div>
+
+<script>
+function toggleMenu() {
+  const menu = document.getElementById('dropdown');
+  menu.classList.toggle('open');
+}
+</script>
+
+</body>
+</html>

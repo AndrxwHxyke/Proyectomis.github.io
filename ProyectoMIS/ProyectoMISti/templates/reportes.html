@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Reportes</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      position: relative;
+    }
+    /* NAVBAR */
+    .navbar {
+      background: rgba(10,10,10,0.98);
+      color: white;
+      padding: 18px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.13);
+    }
+    .navbar .title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .navbar .logo {
+      width: 38px;
+      height: 38px;
+      margin-right: 10px;
+      border-radius: 50%;
+      background: #fff;
+      object-fit: contain;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .logout-btn {
+      background: linear-gradient(90deg, #e74c3c 60%, #c0392b 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 28px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s, box-shadow 0.18s;
+      margin-left: 18px;
+      box-shadow: 0 2px 12px rgba(231,76,60,0.10);
+    }
+    .logout-btn:hover {
+      background: linear-gradient(90deg, #c0392b 60%, #e74c3c 100%);
+      box-shadow: 0 4px 18px rgba(231,76,60,0.18);
+    }
+    /* MENÚ DESPLEGABLE */
+    .dropdown-menu {
+      max-height: 0;
+      overflow: hidden;
+      background-color: #ffffff;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      transition: max-height 0.4s ease-in-out;
+    }
+    .dropdown-menu.open {
+      max-height: 300px;
+    }
+    .dropdown-menu a {
+      display: block;
+      padding: 12px 20px;
+      color: #333;
+      text-decoration: none;
+      border-bottom: 1px solid #eee;
+      transition: background-color 0.3s;
+    }
+    .dropdown-menu a:hover {
+      background-color: #f1f1f1;
+    }
+    /* CONTENIDO */
+    h1 {
+      color: #0a0a0a;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .resumen {
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .resumen h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    .resumen p {
+      font-size: 18px;
+      margin: 10px 0;
+    }
+    .positivo { color: green; font-weight: bold; }
+    .negativo { color: red; font-weight: bold; }
+    table {
+      width: 95%;
+      border-collapse: collapse;
+      margin: 28px auto;
+      background: #fff;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.13);
+      position: relative;
+      z-index: 1;
+    }
+    th, td {
+      padding: 18px;
+      border-bottom: 1px solid #e6eaf1;
+      text-align: center;
+      font-size: 1.08rem;
+    }
+    th {
+      background: #0a0a0a;
+      color: white;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    tr:hover {
+      background: #f7fafd;
+    }
+  </style>
+</head>
+<body>
+
+ <!-- NAVBAR -->
+<div class="navbar">
+  <a href="{{ url_for('index') }}" class="title" style="color:white; text-decoration:none; display:flex; align-items:center; gap:12px;">
+    <img src="/static/img/logo1.png" class="logo" alt="Logo">Miscelánea "Dios es Amor"
+  </a>
+  <a href="{{ url_for('logout') }}"><button class="logout-btn">Cerrar sesión</button></a>
+</div>
+
+<!-- MENÚ -->
+<div id="dropdown" class="dropdown-menu">
+    <a href="{{ url_for('inventario') }}">Inventario</a>
+
+    {% if session.get('rol') == 'admin' %}
+        <a href="{{ url_for('ventas') }}">Ventas</a>
+        <a href="{{ url_for('usuarios') }}">Usuarios</a>
+        <a href="{{ url_for('historial') }}">Historial</a>
+        <a href="{{ url_for('gastos') }}">Gastos</a>
+        <a href="{{ url_for('reportes') }}">Reportes</a>
+    {% elif session.get('rol') == 'empleado' %}
+        <a href="{{ url_for('ventas') }}">Ventas</a>
+        <a href="{{ url_for('historial') }}">Historial</a>
+        <a href="{{ url_for('gastos') }}">Gastos</a>
+    {% elif session.get('rol') == 'cliente' %}
+        <a href="{{ url_for('inventario') }}">Catálogo de productos</a>
+    {% endif %}
+
+  <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+</div>
+
+
+<h1>Reportes</h1>
+
+<!-- Resumen Financiero -->
+<div class="resumen" style="margin-bottom: 36px;">
+  <h2 style="text-align:center; color:#333; margin-bottom: 28px;">Resumen Financiero</h2>
+  <div style="font-size: 1.25rem; max-width: 420px; margin: 0 auto;">
+  <div style="margin-bottom: 10px;"><span style="color:#222; font-weight:500;">Total Ventas:</span> <span style="color:#1ca21c; font-weight:700;">${{ "{:,.0f}".format(total_ventas) }}</span></div>
+  <div style="margin-bottom: 10px;"><span style="color:#222; font-weight:500;">Total Gastos:</span> <span style="color:#c00; font-weight:700;">${{ "{:,.0f}".format(total_gastos) }}</span></div>
+  <div><span style="color:#222; font-weight:500;">Balance:</span> <span class="{% if balance < 0 %}negativo{% else %}positivo{% endif %}" style="font-weight:700;">${{ "{:,.0f}".format(balance) }}</span></div>
+  </div>
+</div>
+
+
+  <!-- FILTROS: fecha y buscadores (ubicados en sección de Ventas) -->
+  <form method="GET" action="{{ url_for('reportes') }}" style="display:flex; gap:18px; justify-content:center; margin:22px 0; flex-wrap:wrap; align-items:end;">
+    <div style="min-width:220px;">
+      <label style="font-weight:700; display:block; font-size:1.05rem; margin-bottom:6px;">Fecha</label>
+      <input type="date" name="date" value="{{ filtro_fecha }}" style="padding:12px 14px; font-size:1rem; border-radius:10px; border:1px solid #dbe6f6; width:220px;">
+    </div>
+    <div style="min-width:300px;">
+      <label style="font-weight:700; display:block; font-size:1.05rem; margin-bottom:6px;">Buscar ventas</label>
+      <input type="search" name="ventas_q" placeholder="Usuario, total..." value="{{ filtro_ventas_q }}" style="padding:12px 14px; font-size:1rem; border-radius:10px; border:1px solid #dbe6f6; width:320px;">
+    </div>
+    <div style="min-width:300px;">
+      <label style="font-weight:700; display:block; font-size:1.05rem; margin-bottom:6px;">Buscar gastos</label>
+      <input type="search" name="gastos_q" placeholder="Usuario, detalle, valor..." value="{{ filtro_gastos_q }}" style="padding:12px 14px; font-size:1rem; border-radius:10px; border:1px solid #dbe6f6; width:320px;">
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button type="submit" style="background:#0a0a0a; color:white; padding:14px 22px; border-radius:10px; border:none; font-weight:800; font-size:1.05rem;">Filtrar</button>
+      <a href="{{ url_for('reportes') }}" style="display:inline-block; padding:12px 18px; background:#f0f0f0; border-radius:10px; text-decoration:none; color:#333; font-weight:700;">Limpiar</a>
+    </div>
+  </form>
+
+  <!-- TABLA DE VENTAS (FALTA EL FOR) -->
+  <h2 style="text-align:center; color:#333;">Ventas</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Usuario</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in ventas %}
+        <tr>
+          <td>{{ v.fecha.strftime('%Y-%m-%d %I:%M %p') if v.fecha else '' }}</td>
+          <td>{{ v.usuario }}</td>
+          <td class="positivo">${{ "{:,.0f}".format(v.total) }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- TABLA DE GASTOS -->
+  <h2 style="text-align:center; color:#333;">Gastos</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Usuario</th>
+        <th>Detalle</th>
+        <th>Valor</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for g in gastos %}
+        <tr>
+          <td>{{ g.fecha.strftime('%Y-%m-%d %I:%M %p') if g.fecha else '' }}</td>
+          <td>{{ g.usuario }}</td>
+          <td>{{ g.detalle }}</td>
+          <td class="negativo">${{ "{:,.0f}".format(g.valor) }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <script>
+    function toggleMenu() {
+      const menu = document.getElementById('dropdown');
+      menu.classList.toggle('open');
+    }
+  </script>
+
+</body>
+</html>

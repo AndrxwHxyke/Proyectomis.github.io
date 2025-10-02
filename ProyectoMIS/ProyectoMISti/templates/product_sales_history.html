@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Historial de ventas - Producto</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f7fa; margin:0; padding:0; }
+    .container { max-width: 1000px; margin: 30px auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.08); }
+    h1 { font-size: 1.6rem; margin-bottom: 8px; }
+    .product-info { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom: 18px; }
+    .filters { display:flex; gap:12px; align-items:flex-end; margin-bottom: 18px; flex-wrap:wrap; }
+    label { font-weight:700; font-size:0.98rem; }
+    input { padding:10px 12px; border-radius:8px; border:1px solid #dbe6f6; font-size:1rem; }
+    table { width:100%; border-collapse:collapse; margin-top:12px; }
+    th, td { padding:12px; border-bottom:1px solid #eee; text-align:left; }
+    th { background:#0a0a0a; color:#fff; }
+    .totals { margin-top:14px; font-weight:700; }
+    .btn { padding:8px 12px; border-radius:8px; text-decoration:none; color:#fff; background:#0a0a0a; display:inline-block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="{{ url_for('inventario') }}" class="btn">⬅ Volver al inventario</a>
+    <h1>Historial de ventas — {{ producto.nombre if producto else 'Producto' }}</h1>
+    <div class="product-info">
+      <div>
+        <div><strong>Categoría:</strong> {{ producto.categoria if producto else '-' }}</div>
+        <div><strong>ID:</strong> {{ producto.id if producto else '-' }}</div>
+      </div>
+      <div class="totals">
+        <div>Total unidades vendidas: {{ total_cantidad }}</div>
+        <div>Total ingresos: ${{ "{:,.0f}".format(total_ingresos) }}</div>
+      </div>
+    </div>
+
+    <form method="GET" action="" class="filters">
+      <div>
+        <label>Desde</label>
+        <input type="date" name="start_date" value="{{ filtro_start }}">
+      </div>
+      <div>
+        <label>Hasta</label>
+        <input type="date" name="end_date" value="{{ filtro_end }}">
+      </div>
+      <div>
+        <button type="submit" class="btn">Aplicar</button>
+      </div>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Venta ID</th>
+          <th>Usuario</th>
+          <th>Cliente</th>
+          <th>Cantidad</th>
+          <th>Precio unitario</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in ventas %}
+        <tr>
+          <td>{{ v.fecha.strftime('%Y-%m-%d %I:%M %p') if v.fecha else '' }}</td>
+          <td>{{ v.vent_id }}</td>
+          <td>{{ v.usuario }}</td>
+          <td>{{ v.cliente }}</td>
+          <td>{{ v.cantidad }}</td>
+          <td>${{ "{:,.0f}".format(v.precio_unitario) }}</td>
+          <td>${{ "{:,.0f}".format(v.subtotal) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No hay ventas para este producto en el periodo seleccionado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Editar Producto</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background-color: #000000;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar .title {
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .menu-toggle {
+      font-size: 26px;
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* MENÚ DESPLEGABLE */
+    .dropdown-menu {
+      max-height: 0;
+      overflow: hidden;
+      background-color: #ffffff;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      transition: max-height 0.4s ease-in-out;
+    }
+
+    .dropdown-menu.open {
+      max-height: 300px;
+    }
+
+    .dropdown-menu a {
+      display: block;
+      padding: 12px 20px;
+      color: #333;
+      text-decoration: none;
+      border-bottom: 1px solid #eee;
+      transition: background-color 0.3s;
+    }
+
+    .dropdown-menu a:hover {
+      background-color: #f1f1f1;
+    }
+
+    /* TÍTULO */
+    h1 {
+      color: #222;
+      text-align: center;
+      margin-top: 20px;
+      font-size: 28px;
+    }
+
+    /* FORMULARIO EDITAR */
+    .form-container {
+      background: white;
+      padding: 25px;
+      margin: 25px auto;
+      max-width: 500px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-container label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .form-container input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      transition: border-color 0.3s;
+    }
+
+    .form-container input:focus {
+      border-color: #000;
+      outline: none;
+    }
+
+    .form-container button {
+      width: 100%;
+      padding: 14px;
+      background: #000000;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: background 0.3s, transform 0.1s;
+    }
+
+    .form-container button:hover {
+      background: #333;
+      transform: scale(1.02);
+    }
+
+    /* BOTÓN VOLVER */
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 15px;
+      text-decoration: none;
+      color: #000000;
+      font-weight: bold;
+      transition: color 0.3s;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+      color: #444;
+    }
+
+    /* Imagen previa */
+    .product-image {
+      display: block;
+      max-width: 220px;
+      margin: 15px auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Nueva previsualización */
+    #preview {
+      display: none;
+      max-width: 220px;
+      margin: 15px auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <div class="navbar">
+    <div class="title">Miscelanea Dios es Amor</div>
+    <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+  </div>
+
+  <div id="dropdown" class="dropdown-menu">
+    <a href="{{ url_for('ventas') }}">Ventas</a>
+    <a href="{{ url_for('historial') }}">Historial</a>
+    <a href="{{ url_for('gastos') }}">Gastos</a>
+    <a href="{{ url_for('reportes') }}">Reportes</a>
+  <a href="{{ url_for('login') }}">Cerrar sesión</a>
+  </div>
+
+  <!-- FORMULARIO -->
+  <h1>Editar Producto</h1>
+  <div class="form-container">
+    <form method="POST" enctype="multipart/form-data">
+      <label for="nombre">Nombre:</label>
+      <input type="text" id="nombre" name="nombre" value="{{ producto.nombre }}" required>
+
+      <label for="categoria">Categoría:</label>
+      <input type="text" id="categoria" name="categoria" value="{{ producto.categoria }}" required>
+
+      <label for="cantidad">Cantidad:</label>
+      <input type="number" id="cantidad" name="cantidad" value="{{ producto.cantidad }}" required>
+
+      <label for="precio">Precio:</label>
+      <input type="number" step="0.01" id="precio" name="precio" value="{{ producto.precio }}" required>
+
+      <!-- Imagen actual -->
+      {% if producto.imagen %}
+        <p style="text-align:center; font-weight:bold;">Imagen actual:</p>
+        <img src="{{ url_for('static', filename='uploads/' ~ producto.imagen) }}" alt="Imagen del producto" class="product-image">
+      {% endif %}
+
+      <!-- Subir nueva imagen -->
+      <label for="imagen">Nueva Imagen (opcional):</label>
+      <input type="file" id="imagen" name="imagen" accept="image/*" onchange="previewImage(event)">
+      <img id="preview" alt="Previsualización">
+
+      <button type="submit">💾 Guardar Cambios</button>
+    </form>
+
+    <a href="{{ url_for('inventario') }}" class="back-link">⬅ Volver al Inventario</a>
+  </div>
+
+  <!-- SCRIPT MENÚ -->
+  <script>
+    function toggleMenu() {
+      const menu = document.getElementById('dropdown');
+      menu.classList.toggle('open');
+    }
+
+    function previewImage(event) {
+      const preview = document.getElementById('preview');
+      preview.src = URL.createObjectURL(event.target.files[0]);
+      preview.style.display = "block";
+    }
+  </script>
+</body>
+</html>

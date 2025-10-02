@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Inventario - Miscelánea "Dios es Amor"</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Fondo con logo borroso */
+    body::before {
+      content: "";
+      background: url("{{ url_for('static', filename='img/logo1.png') }}") no-repeat center center;
+      background-size: 300px 300px;
+      opacity: 0.2;
+      filter: blur(4px);
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: rgba(10,10,10,0.98);
+      color: white;
+      padding: 18px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.13);
+    }
+
+    .navbar .title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: white;
+      text-decoration: none;
+    }
+
+    .navbar .logo {
+      width: 38px;
+      height: 38px;
+      margin-right: 10px;
+      border-radius: 50%;
+      background: #fff;
+      object-fit: contain;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .logout-btn {
+      background: linear-gradient(90deg, #e74c3c 60%, #c0392b 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 28px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s, box-shadow 0.18s;
+      box-shadow: 0 2px 12px rgba(231,76,60,0.10);
+    }
+
+    .logout-btn:hover {
+      background: linear-gradient(90deg, #c0392b 60%, #e74c3c 100%);
+      box-shadow: 0 4px 18px rgba(231,76,60,0.18);
+    }
+
+    /* CONTENIDO */
+    h1 {
+      color: #000000;
+      text-align: center;
+      margin-top: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .search-box {
+      padding: 0 20px;
+      margin-top: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 14px;
+      border: 1.5px solid #dbe6f6;
+      border-radius: 10px;
+      outline: none;
+      font-size: 1.08rem;
+      margin-bottom: 14px;
+      background: #f7fafd;
+    }
+
+    table {
+      width: 95%;
+      border-collapse: collapse;
+      margin: 28px auto;
+      background: #fff;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.13);
+      position: relative;
+      z-index: 1;
+    }
+
+    th, td {
+      padding: 18px;
+      border-bottom: 1px solid #e6eaf1;
+      text-align: center;
+      font-size: 1.08rem;
+    }
+
+    th {
+      background: #0a0a0a;
+      color: white;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    tr:hover {
+      background: #f7fafd;
+    }
+
+    /* FORMULARIO AGREGAR */
+    .form-container {
+      background: rgba(255,255,255,0.97);
+      padding: 36px 32px 28px 32px;
+      margin: 40px auto 24px auto;
+      border-radius: 28px;
+      width: 95%;
+      max-width: 800px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.13);
+      border: 2.5px solid #e6eaf1;
+    }
+
+    .form-container input, .form-container button {
+      padding: 14px;
+      margin: 10px;
+      border-radius: 10px;
+      border: 1.5px solid #dbe6f6;
+      font-size: 1.08rem;
+      width: calc(100% - 28px);
+      box-sizing: border-box;
+    }
+
+    .form-container button {
+      background: #0a0a0a;
+      color: white;
+      cursor: pointer;
+      border: none;
+      font-weight: 700;
+      transition: background 0.18s;
+    }
+
+    .form-container button:hover {
+      background: #222;
+    }
+
+    /* BOTONES TABLA */
+    .btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.08rem;
+      margin: 0 2px;
+    }
+
+    .btn-edit {
+      background: #28a745;
+    }
+
+    .btn-edit:hover {
+      background: #218838;
+    }
+
+    .btn-delete {
+      background: #dc3545;
+    }
+
+    .btn-delete:hover {
+      background: #c82333;
+    }
+
+    /* IMAGENES EN LA TABLA */
+    .product-img {
+      width: 70px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+    }
+
+    /* VISTA PREVIA DEL FORMULARIO */
+    .preview img {
+      max-width: 100px;
+      max-height: 100px;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <div class="navbar">
+    <a href="{{ url_for('index') }}" class="title">
+      <img src="{{ url_for('static', filename='img/logo1.png') }}" class="logo" alt="Logo">Miscelánea "Dios es Amor"
+    </a>
+  <a href="{{ url_for('logout') }}"><button class="logout-btn">Cerrar sesión</button></a>
+  </div>
+
+  <h1>Inventario</h1>
+
+  <!-- FORMULARIO -->
+  <div class="form-container">
+    <form action="{{ url_for('agregar_producto') }}" method="POST" enctype="multipart/form-data">
+      <input type="text" name="nombre" placeholder="Nombre del producto" required>
+      <input type="text" name="categoria" placeholder="Categoría" required>
+      <input type="number" name="cantidad" placeholder="Cantidad" required>
+      <input type="number" step="0.01" name="precio" placeholder="Precio" required>
+      <input type="file" name="imagen" accept="image/*" onchange="previewImage(event)">
+      <div class="preview" id="preview"></div>
+      <button type="submit">Agregar Producto</button>
+    </form>
+  </div>
+
+  <!-- BUSCADOR -->
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="🔎 Buscar producto...">
+  </div>
+
+  <div style="width:95%; margin:12px auto 0; display:flex; gap:12px; align-items:center;">
+    <button id="btnMasVendido" class="logout-btn" style="background:linear-gradient(90deg,#28a745,#218838);">⭐ Más vendido</button>
+    <button id="btnMenosVendido" class="logout-btn" style="background:linear-gradient(90deg,#ffc107,#e0a800);">⬇️ Menos vendido</button>
+    <div id="resultadoTop" style="margin-left:14px; font-weight:700;"></div>
+  </div>
+
+  <!-- TABLA -->
+  <table id="tablaInventario">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Imagen</th>
+        <th>Producto</th>
+        <th>Categoría</th>
+        <th>Cantidad</th>
+        <th>Precio</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in inventario %}
+      <tr>
+        <td>{{ item.id }}</td>
+        <td>
+          {% if item.imagen %}
+            <img src="{{ url_for('static', filename='uploads/' + item.imagen) }}" alt="Imagen" class="product-img">
+          {% else %}
+            <span class="text-muted">Sin imagen</span>
+          {% endif %}
+        </td>
+        <td>{{ item.nombre }}</td>
+        <td>{{ item.categoria }}</td>
+        <td>{{ item.cantidad }}</td>
+        <td>${{ item.precio }}</td>
+        <td>
+          <a href="{{ url_for('editar_producto', id=item.id) }}" class="btn btn-edit">✏️ Editar</a>
+          <a href="{{ url_for('producto_historial', product_id=item.id) }}" class="btn" style="background:#17a2b8; margin-left:6px;">📊 Historial ventas</a>
+          <form action="{{ url_for('eliminar_producto', id=item.id) }}" method="POST" style="display:inline; margin-left:6px;">
+            <button class="btn btn-delete" onclick="return confirm('¿Seguro que deseas eliminar este producto?');">🗑️ Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <script>
+    // Filtro en vivo
+    document.getElementById("searchInput").addEventListener("keyup", function() {
+      let filter = this.value.toLowerCase();
+      let rows = document.querySelectorAll("#tablaInventario tbody tr");
+      rows.forEach(row => {
+        let text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+      });
+    });
+
+    // Vista previa imagen
+    function previewImage(event) {
+      const preview = document.getElementById("preview");
+      preview.innerHTML = "";
+      const file = event.target.files[0];
+      if (file) {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        preview.appendChild(img);
+      }
+    }
+
+    // Más / Menos vendido
+    document.getElementById('btnMasVendido').addEventListener('click', function() {
+      fetch('{{ url_for("producto_mas_vendido") }}')
+        .then(r => r.json()).then(data => {
+          if (data.error) {
+            document.getElementById('resultadoTop').innerText = 'Error: ' + data.error;
+            return;
+          }
+          if (!data.producto) {
+            document.getElementById('resultadoTop').innerText = 'No hay datos de ventas.';
+            return;
+          }
+          const el = document.getElementById('resultadoTop');
+          el.innerHTML = `Más vendido: <strong>${data.producto}</strong> — ${data.total_vendido} unidades` +
+            ` <a href="{{ url_for('editar_producto', id=0) }}" id="linkEditarTop" style="margin-left:8px; font-weight:600; text-decoration:underline;">Ver</a>`;
+          // actualizar enlace editar con id real
+          const link = document.getElementById('linkEditarTop');
+          if (link) link.href = '/ProyectoMISti/inventario/editar/' + data.product_id;
+        }).catch(e => { document.getElementById('resultadoTop').innerText = 'Error'; });
+    });
+
+    document.getElementById('btnMenosVendido').addEventListener('click', function() {
+      fetch('{{ url_for("producto_menos_vendido") }}')
+        .then(r => r.json()).then(data => {
+          if (data.error) {
+            document.getElementById('resultadoTop').innerText = 'Error: ' + data.error;
+            return;
+          }
+          if (!data.producto) {
+            document.getElementById('resultadoTop').innerText = 'No hay datos de ventas.';
+            return;
+          }
+          const el = document.getElementById('resultadoTop');
+          el.innerHTML = `Menos vendido: <strong>${data.producto}</strong> — ${data.total_vendido} unidades` +
+            ` <a href="#" id="linkEditarTop" style="margin-left:8px; font-weight:600; text-decoration:underline;">Ver</a>`;
+          const link = document.getElementById('linkEditarTop');
+          if (link) link.href = '/ProyectoMISti/inventario/editar/' + data.product_id;
+        }).catch(e => { document.getElementById('resultadoTop').innerText = 'Error'; });
+    });
+  </script>
+</body>
+</html>
